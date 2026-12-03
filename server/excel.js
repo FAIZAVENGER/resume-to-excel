@@ -1,5 +1,5 @@
 import ExcelJS from 'exceljs';
-import { COLUMNS } from './fields.js';
+import { COLUMNS, STATUS_OPTIONS, scheduleUrl } from './fields.js';
 import { UserError } from './extract.js';
 
 // "Notice Period (Months or Days)*" and "notice period" both become "noticeperiod".
@@ -58,6 +58,12 @@ const WIDTHS = {
   currentLocation: 18, preferredLocation: 18, currentCTC: 12, expectedCTC: 12, currentCompany: 24,
   clientsWorked: 28, holdingOffers: 26, technicalCompetency: 30, recruiterComments: 34,
   trackingHistory: 12, resumeFile: 28, recruiterName: 18, submissionDate: 15,
+  status: 15, scheduleInterview: 20,
+};
+
+const STATUS_FILL = {
+  Shortlisted: { argb: 'FFD9EFE1' },
+  Rejected: { argb: 'FFF8D9D6' },
 };
 
 export async function buildWorkbook(rows, existingBuffer) {
@@ -136,10 +142,32 @@ export async function buildWorkbook(rows, existingBuffer) {
     const r = ws.getRow(writeRow());
     for (const c of COLUMNS) {
       const cell = r.getCell(colIndex[c.key]);
-      cell.value = cellValue(c, rec);
       cell.alignment = { vertical: 'top', wrapText: true };
       cell.border = border;
+
+      if (c.link) {
+        // Clickable cell: opens Google Calendar (with Meet) pre-filled for this candidate.
+        cell.value = { text: 'Schedule interview', hyperlink: scheduleUrl(rec) };
+        cell.font = { color: { argb: 'FF1155CC' }, underline: true };
+        continue;
+      }
+
+      cell.value = cellValue(c, rec);
       if (c.date) cell.numFmt = 'dd-mmm-yyyy';
+
+      if (c.key === 'status') {
+        // Dropdown in Excel: click the cell and pick Shortlisted or Rejected.
+        cell.dataValidation = {
+          type: 'list',
+          allowBlank: true,
+          showErrorMessage: true,
+          errorTitle: 'Status',
+          error: 'Choose Shortlisted or Rejected.',
+          formulae: [`"${STATUS_OPTIONS.join(',')}"`],
+        };
+        const fill = STATUS_FILL[cell.value];
+        if (fill) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: fill };
+      }
     }
     r.commit?.();
   }
