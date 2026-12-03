@@ -26,4 +26,30 @@ export const COLUMNS = [
   { key: 'resumeFile', header: 'Upload Resume*' },
   { key: 'recruiterName', header: 'Recruiter Name*' },
   { key: 'submissionDate', header: 'Submission Date', date: true },
+  { key: 'status', header: 'Status*' },
+  { key: 'scheduleInterview', header: 'Schedule Interview', link: true },
 ];
+
+export const STATUS_OPTIONS = ['Shortlisted', 'Rejected'];
+
+// Opens a pre-filled "new event" page in Google Calendar. Add Google Meet there with one click
+// ("Add Google Meet video conferencing"); many Workspace accounts add it automatically.
+// Keep this function identical to scheduleUrl() in client/src/fields.js.
+export function scheduleUrl(row) {
+  const skill = Array.isArray(row.skill) ? row.skill.slice(0, 3).join(', ') : String(row.skill || '');
+  const details = [
+    `Candidate: ${row.name || ''}`,
+    row.contactNumber && `Phone: ${row.contactNumber}`,
+    skill && `Skills: ${skill}`,
+    row.currentCompany && `Current company: ${row.currentCompany}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `Interview: ${row.name || 'Candidate'}`,
+    details,
+  });
+  if (row.email) params.set('add', row.email);
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
