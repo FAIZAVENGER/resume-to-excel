@@ -266,3 +266,30 @@ input[type='checkbox'] { width: 16px; height: 16px; accent-color: var(--green); 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- company logo, status and schedule button ---------- */
+.company-logo { display: block; height: 46px; width: auto; }
+.brand-divider { width: 1px; height: 26px; background: var(--line); margin: 0 4px; }
+.brand .logo { width: 28px; height: 28px; }
+.brand h1 { font-size: 18px; }
+
+/* the Excel strip now has 26 columns (A to Z) */
+.strip { grid-template-columns: repeat(26, minmax(0, 1fr)); }
+
+.status-select { width: auto; min-width: 128px; padding: 4px 8px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.status-select.st-shortlisted { background: var(--green-soft); border-color: #a9d3bb; color: var(--green-deep); }
+.status-select.st-rejected { background: var(--red-soft); border-color: #eab0aa; color: #7d1f19; }
+
+.schedule-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+  font-size: 13.5px; font-weight: 500; text-decoration: none; white-space: nowrap;
+  color: var(--green-deep); background: #fff; border: 1px solid #a9d3bb; border-radius: var(--radius-sm);
+  transition: background .12s, border-color .12s;
+}
+.schedule-btn:hover { background: var(--green-soft); border-color: var(--green); }
+
+@media (max-width: 680px) {
+  .strip { grid-template-columns: repeat(13, minmax(0, 1fr)); }
+  .company-logo { height: 32px; }
+  .brand-divider, .brand .logo, .brand h1 { display: none; }
+}
