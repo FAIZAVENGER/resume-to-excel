@@ -1,6 +1,6 @@
 import { EXCEL_ORDER, FIELD_BY_KEY, columnLetter, isEmpty } from '../fields.js';
 
-// A miniature of the Excel row: one cell per column (A to X), green once filled.
+// A miniature of the Excel row: one cell per column (A to Z), green once filled.
 export default function RowStrip({ data, showErrors }) {
   const jump = (key) => {
     const el = document.getElementById(`field-${key}`);
@@ -9,7 +9,9 @@ export default function RowStrip({ data, showErrors }) {
     el.focus({ preventScroll: true });
   };
 
-  const filledCount = EXCEL_ORDER.filter((k) => !isEmpty(data[k])).length;
+  // The "Schedule interview" column is a button, so it is not counted as a cell to fill.
+  const countable = EXCEL_ORDER.filter((k) => k !== 'scheduleInterview');
+  const filledCount = countable.filter((k) => !isEmpty(data[k])).length;
 
   return (
     <div className="strip-wrap">
@@ -33,7 +35,7 @@ export default function RowStrip({ data, showErrors }) {
         })}
       </div>
       <p className="strip-note">
-        {filledCount} of {EXCEL_ORDER.length} cells filled in this row
+        {filledCount} of {countable.length} cells filled in this row
       </p>
     </div>
   );
