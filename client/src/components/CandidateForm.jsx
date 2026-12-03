@@ -24,6 +24,11 @@ function Control({ def, value, onChange, id, invalid }) {
       const options = !value || def.options.includes(value) ? def.options : [value, ...def.options];
       return (
         <select {...common} value={value} onChange={(e) => onChange(e.target.value)}>
+          {def.placeholder && (
+            <option value="" disabled>
+              {def.placeholder}
+            </option>
+          )}
           {options.map((o) => (
             <option key={o} value={o}>
               {o}
