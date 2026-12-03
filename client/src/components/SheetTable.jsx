@@ -1,17 +1,17 @@
 import { useMemo, useRef, useState } from 'react';
-import { Download, FilePlus2, Pencil, Search, Trash2, Loader2 } from 'lucide-react';
-import { EXCEL_ORDER, FIELD_BY_KEY, columnLetter } from '../fields.js';
+import { CalendarPlus, Download, FilePlus2, Pencil, Search, Trash2, Loader2 } from 'lucide-react';
+import { EXCEL_ORDER, FIELD_BY_KEY, columnLetter, scheduleUrl } from '../fields.js';
 
 const show = (v) => (Array.isArray(v) ? v.join(', ') : v ?? '');
 
-export default function SheetTable({ rows, selected, setSelected, onEdit, onDelete, onExport, onClear, exporting, onGoAdd }) {
+export default function SheetTable({ rows, selected, setSelected, onEdit, onDelete, onStatus, onExport, onClear, exporting, onGoAdd }) {
   const [query, setQuery] = useState('');
   const appendRef = useRef(null);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return rows;
-    return rows.filter((r) => EXCEL_ORDER.some((k) => show(r[k]).toLowerCase().includes(q)));
+    return rows.filter((r) => EXCEL_ORDER.some((k) => String(show(r[k])).toLowerCase().includes(q)));
   }, [rows, query]);
 
   const allVisibleSelected = visible.length > 0 && visible.every((r) => selected.has(r.id));
@@ -99,13 +99,49 @@ export default function SheetTable({ rows, selected, setSelected, onEdit, onDele
                 <td className="sticky c0">
                   <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleOne(r.id)} aria-label={`Select ${r.name}`} />
                 </td>
-                {EXCEL_ORDER.map((key) => (
-                  <td key={key} className={key === 'name' ? 'sticky c1 strong' : ''}>
-                    <div className="cell" title={show(r[key])}>
-                      {show(r[key])}
-                    </div>
-                  </td>
-                ))}
+                {EXCEL_ORDER.map((key) => {
+                  if (key === 'status') {
+                    return (
+                      <td key={key}>
+                        <select
+                          className={`status-select ${r.status ? `st-${r.status.toLowerCase()}` : ''}`}
+                          value={r.status || ''}
+                          aria-label={`Status for ${r.name}`}
+                          onChange={(e) => onStatus(r.id, e.target.value)}
+                        >
+                          <option value="" disabled>
+                            Select status
+                          </option>
+                          <option value="Shortlisted">Shortlisted</option>
+                          <option value="Rejected">Rejected</option>
+                        </select>
+                      </td>
+                    );
+                  }
+                  if (key === 'scheduleInterview') {
+                    return (
+                      <td key={key}>
+                        <a
+                          className="schedule-btn"
+                          href={scheduleUrl(r)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Opens Google Calendar with a Google Meet option, filled in for this candidate"
+                        >
+                          <CalendarPlus size={15} />
+                          Schedule
+                        </a>
+                      </td>
+                    );
+                  }
+                  return (
+                    <td key={key} className={key === 'name' ? 'sticky c1 strong' : ''}>
+                      <div className="cell" title={show(r[key])}>
+                        {show(r[key])}
+                      </div>
+                    </td>
+                  );
+                })}
                 <td className="actions-col">
                   <button type="button" className="icon-btn" aria-label={`Edit ${r.name}`} onClick={() => onEdit(r)}>
                     <Pencil size={15} />
