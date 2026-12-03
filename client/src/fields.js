@@ -94,6 +94,11 @@ export const SECTIONS = [
       F('resumeFile', 'Upload resume', { type: 'readonly' }),
       F('recruiterName', 'Recruiter name', { placeholder: 'Your name' }),
       F('submissionDate', 'Submission date', { type: 'date', required: false, origin: 'default' }),
+      F('status', 'Status', {
+        type: 'select',
+        options: ['Shortlisted', 'Rejected'],
+        placeholder: 'Select status',
+      }),
     ],
   },
 ];
@@ -106,10 +111,35 @@ export const EXCEL_ORDER = [
   'name', 'contactNumber', 'email', 'source', 'totalExperience', 'relevantExperience', 'skill', 'subSkill',
   'communicationSkill', 'noticePeriod', 'education', 'currentLocation', 'preferredLocation', 'currentCTC',
   'expectedCTC', 'currentCompany', 'clientsWorked', 'holdingOffers', 'technicalCompetency', 'recruiterComments',
-  'trackingHistory', 'resumeFile', 'recruiterName', 'submissionDate',
+  'trackingHistory', 'resumeFile', 'recruiterName', 'submissionDate', 'status', 'scheduleInterview',
 ];
 
-export const columnLetter = (i) => String.fromCharCode(65 + i); // 24 columns, A to X
+export const columnLetter = (i) => String.fromCharCode(65 + i); // 26 columns, A to Z
+
+// "Schedule interview" is a button/link, not a typed field.
+FIELD_BY_KEY.scheduleInterview = { key: 'scheduleInterview', label: 'Schedule interview', required: false };
+
+// Opens a pre-filled "new event" page in Google Calendar. Add Google Meet there with one click
+// ("Add Google Meet video conferencing"); many Workspace accounts add it automatically.
+// Keep this function identical to scheduleUrl() in server/fields.js.
+export function scheduleUrl(row) {
+  const skill = Array.isArray(row.skill) ? row.skill.slice(0, 3).join(', ') : String(row.skill || '');
+  const details = [
+    `Candidate: ${row.name || ''}`,
+    row.contactNumber && `Phone: ${row.contactNumber}`,
+    skill && `Skills: ${skill}`,
+    row.currentCompany && `Current company: ${row.currentCompany}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `Interview: ${row.name || 'Candidate'}`,
+    details,
+  });
+  if (row.email) params.set('add', row.email);
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
 
 export const AI_KEYS = ALL_FIELDS.filter((f) => f.origin === 'ai').map((f) => f.key);
 
