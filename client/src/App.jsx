@@ -144,6 +144,12 @@ export default function App() {
     setTab('add');
   };
 
+  // Status can be changed straight from the sheet tab.
+  const changeStatus = (rowId, status) => {
+    setRows((prev) => prev.map((r) => (r.id === rowId ? { ...r, status } : r)));
+    setQueue((q) => q.map((x) => (x.rowId === rowId ? { ...x, data: { ...x.data, status } } : x)));
+  };
+
   const deleteRow = (row) => {
     if (!window.confirm(`Delete ${row.name} from the sheet?`)) return;
     setRows((prev) => prev.filter((r) => r.id !== row.id));
@@ -187,8 +193,10 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <div className="brand">
+          <img className="company-logo" src="/logo.png" alt="LeadSOC - partnering your success" />
+          <span className="brand-divider" aria-hidden="true" />
           <span className="logo" aria-hidden="true">
-            <FileSpreadsheet size={20} />
+            <FileSpreadsheet size={18} />
           </span>
           <h1>ResumeSheet</h1>
         </div>
@@ -268,7 +276,7 @@ export default function App() {
                       <dt>
                         <span className="origin origin-manual">Fill in</span>
                       </dt>
-                      <dd>Notice period, locations, CTC, offers and your name.</dd>
+                      <dd>Notice period, locations, CTC, offers, your name and the candidate's status.</dd>
                     </div>
                   </dl>
                 </div>
@@ -282,6 +290,7 @@ export default function App() {
             setSelected={setSelected}
             onEdit={editRow}
             onDelete={deleteRow}
+            onStatus={changeStatus}
             onExport={doExport}
             onClear={clearSheet}
             exporting={exporting}
